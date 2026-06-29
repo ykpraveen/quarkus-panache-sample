@@ -1,0 +1,85 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: qp-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  identity-service:
+    build:
+      context: .
+      dockerfile: identity-service/Dockerfile
+    env_file:
+      - .env
+    environment:
+      DB_URL: ${IDENTITY_DB_URL}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      QUARKUS_HTTP_PORT: ${IDENTITY_PORT}
+    depends_on:
+      - postgres
+    ports:
+      - "${IDENTITY_PORT}:${IDENTITY_PORT}"
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: catalog-service/Dockerfile
+    env_file:
+      - .env
+    environment:
+      DB_URL: ${CATALOG_DB_URL}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      QUARKUS_HTTP_PORT: ${CATALOG_PORT}
+    depends_on:
+      - postgres
+    ports:
+      - "${CATALOG_PORT}:${CATALOG_PORT}"
+
+  order-service:
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    env_file:
+      - .env
+    environment:
+      DB_URL: ${ORDER_DB_URL}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      QUARKUS_HTTP_PORT: ${ORDER_PORT}
+    depends_on:
+      - postgres
+    ports:
+      - "${ORDER_PORT}:${ORDER_PORT}"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    env_file:
+      - .env
+    environment:
+      QUARKUS_HTTP_PORT: ${GATEWAY_PORT}
+      IDENTITY_BASE_URL: http://identity-service:${IDENTITY_PORT}
+      CATALOG_BASE_URL: http://catalog-service:${CATALOG_PORT}
+      ORDER_BASE_URL: http://order-service:${ORDER_PORT}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://frontend:80}
+    depends_on:
+      - identity-service
+      - catalog-service
+      - order-service
+      - frontend
+    ports:
+      - "${GATEWAY_PORT}:${GATEWAY_PORT}"

@@ -1,0 +1,43 @@
+# --- Java / Maven ---
+**/target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+# --- Quarkus ---
+**/src/main/resources/META-INF/resources/
+**/.quarkus/
+
+# --- Node / Frontend ---
+**/node_modules/
+**/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Environment / Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- IDE / Editor ---
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+
+infra/keys/
+PLAN.md
+ARCHITECTURE.md
