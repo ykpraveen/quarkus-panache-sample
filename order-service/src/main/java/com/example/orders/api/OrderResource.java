@@ -34,7 +34,9 @@ public class OrderResource {
     public Response createOrder(@HeaderParam("Idempotency-Key") String idempotencyKey, @Valid CreateOrderRequest request) {
         OrderService.CreateOrderResult result = orderService.createOrder(accessToken.getSubject(), idempotencyKey, request);
         if (result.idempotencyHit()) {
-            return Response.ok(result.order()).build();
+            return Response.ok(result.order())
+                    .header("X-Idempotency-Replayed", "true")
+                    .build();
         }
         return Response.status(Response.Status.CREATED).entity(result.order()).build();
     }
