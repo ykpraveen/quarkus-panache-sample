@@ -39,7 +39,3 @@ pnpm-debug.log*
 # --- OS files ---
 .DS_Store
 Thumbs.db
-
-infra/keys/
-PLAN.md
-ARCHITECTURE.md

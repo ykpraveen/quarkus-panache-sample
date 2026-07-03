@@ -12,6 +12,33 @@ Primary keys use `BIGINT` with one PostgreSQL sequence per entity table.
 
 Build baseline: Maven + Java 21 (LTS).
 
+## Quick Start
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Available at `http://localhost:8080`.
+
+## Running Locally (JVM)
+
+Default `docker compose up` builds JAR-based images for all backend services. Fast builds, good for iteration.
+
+```bash
+docker compose up --build
+```
+
+## Running with Native Images
+
+Each backend service has a `Dockerfile.native` that compiles to a GraalVM native binary for sub-second startup and lower memory.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.native.yml up --build
+```
+
+This overrides only the dockerfile path for each backend service; environment, ports, and dependencies are inherited from `docker-compose.yml`. Expect **2-6 minutes** per service on first build while the native image compiles.
+
 ## v1 Locked Decisions
 - Deployment target: local Docker Compose.
 - Build tool: Maven.
@@ -56,3 +83,4 @@ JWT validation uses `JWT_ISSUER` and `JWT_AUDIENCE` across gateway and protected
 - Backend services include Quarkus observability extensions with health (`/q/health`) and Prometheus metrics (`/q/metrics`).
 - Identity issues signed JWTs, and gateway/catalog/order validate JWT issuer/audience with role-based endpoint authorization.
 - JWT key files are development defaults; replace them with managed secrets/keys outside local development.
+- Native image support via `Dockerfile.native` files and `docker-compose.native.yml` override.

@@ -142,8 +142,9 @@ public class ReactiveGatewayRoutes {
             req.send().onSuccess(resp -> sendResponse(ctx, resp))
                     .onFailure(err -> sendError(ctx, err));
         } else {
-            Buffer body = ctx.body() != null ? ctx.body().buffer() : Buffer.buffer();
-            req.sendBuffer(body).onSuccess(resp -> sendResponse(ctx, resp))
+            Buffer body = ctx.body() != null ? ctx.body().buffer() : null;
+            req.sendBuffer(body != null ? body : Buffer.buffer())
+                    .onSuccess(resp -> sendResponse(ctx, resp))
                     .onFailure(err -> sendError(ctx, err));
         }
     }
@@ -179,7 +180,12 @@ public class ReactiveGatewayRoutes {
     private void sendResponse(RoutingContext ctx, HttpResponse<Buffer> resp) {
         ctx.response().setStatusCode(resp.statusCode());
         resp.headers().forEach(entry -> ctx.response().putHeader(entry.getKey(), entry.getValue()));
-        ctx.response().end(resp.body());
+        Buffer body = resp.body();
+        if (body != null) {
+            ctx.response().end(body);
+        } else {
+            ctx.response().end();
+        }
     }
 
     private void sendError(RoutingContext ctx, Throwable err) {

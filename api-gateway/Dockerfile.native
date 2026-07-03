@@ -1,0 +1,33 @@
+FROM quay.io/quarkus/ubi9-quarkus-mandrel-builder-image:jdk-21 AS build
+COPY --chown=quarkus:quarkus --chmod=0755 mvnw /code/mvnw
+COPY --chown=quarkus:quarkus .mvn /code/.mvn
+COPY --chown=quarkus:quarkus pom.xml /code/pom.xml
+COPY --chown=quarkus:quarkus service-commons/pom.xml /code/service-commons/pom.xml
+COPY --chown=quarkus:quarkus identity-service/pom.xml /code/identity-service/pom.xml
+COPY --chown=quarkus:quarkus catalog-service/pom.xml /code/catalog-service/pom.xml
+COPY --chown=quarkus:quarkus order-service/pom.xml /code/order-service/pom.xml
+COPY --chown=quarkus:quarkus api-gateway/pom.xml /code/api-gateway/pom.xml
+
+USER quarkus
+WORKDIR /code
+RUN ./mvnw -B -q -Dmaven.test.skip=true -pl api-gateway -am \
+    org.apache.maven.plugins:maven-dependency-plugin:3.8.1:go-offline
+
+COPY service-commons/src /code/service-commons/src
+COPY api-gateway/src /code/api-gateway/src
+RUN ./mvnw -B -q -Dmaven.test.skip=true -Dquarkus.native.enabled=true \
+    -pl api-gateway -am package
+
+FROM quay.io/quarkus/ubi9-quarkus-micro-image:2.0
+WORKDIR /work/
+COPY --from=build /code/api-gateway/target/*-runner /work/application
+
+RUN chmod 775 /work /work/application \
+  && chown -R 1001 /work \
+  && chmod -R "g+rwX" /work \
+  && chown -R 1001:root /work
+
+EXPOSE 8080
+USER 1001
+
+CMD ["./application", "-Dquarkus.http.host=0.0.0.0"]

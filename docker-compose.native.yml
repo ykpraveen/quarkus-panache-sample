@@ -1,0 +1,16 @@
+services:
+  identity-service:
+    build:
+      dockerfile: identity-service/Dockerfile.native
+
+  catalog-service:
+    build:
+      dockerfile: catalog-service/Dockerfile.native
+
+  order-service:
+    build:
+      dockerfile: order-service/Dockerfile.native
+
+  api-gateway:
+    build:
+      dockerfile: api-gateway/Dockerfile.native
